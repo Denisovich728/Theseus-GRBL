@@ -1,8 +1,9 @@
-﻿//Copyright (c) 2016-2021 Diego Settimi - https://github.com/arkypita/
+//Copyright (c) 2016-2021 Diego Settimi - https://github.com/arkypita/
 
 // This program is free software; you can redistribute it and/or modify  it under the terms of the GPLv3 General Public License as published by  the Free Software Foundation; either version 3 of the License, or (at  your option) any later version.
 // This program is distributed in the hope that it will be useful, but  WITHOUT ANY WARRANTY; without even the implied warranty of  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GPLv3  General Public License for more details.
 // You should have received a copy of the GPLv3 General Public License  along with this program; if not, write to the Free Software  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307,  USA. using System;
+// Modified 2026 by Felipe Denis C. (Denisovich728) for Theseus GRBL (LINUX_PORT compatibility; see NOTICE.md).
 
 using System;
 
@@ -42,7 +43,11 @@ namespace LaserGRBL
         {
             get
             {
+#if LINUX_PORT
+                string basename = "LaserGRBL.Settings.json";
+#else
                 string basename = "LaserGRBL.Settings.bin";
+#endif
                 string fullname = System.IO.Path.Combine(GrblCore.DataPath, basename);
 
                 if (!System.IO.File.Exists(fullname) && System.IO.File.Exists(basename))
@@ -59,6 +64,11 @@ namespace LaserGRBL
                 IsNewFile = !System.IO.File.Exists(filename);
                 if (!IsNewFile)
                 {
+#if LINUX_PORT
+                    string json = System.IO.File.ReadAllText(filename);
+                    var jSettings = new Newtonsoft.Json.JsonSerializerSettings { TypeNameHandling = Newtonsoft.Json.TypeNameHandling.Auto };
+                    dic = Newtonsoft.Json.JsonConvert.DeserializeObject<System.Collections.Generic.Dictionary<string, object>>(json, jSettings);
+#else
                     System.Runtime.Serialization.Formatters.Binary.BinaryFormatter f = new System.Runtime.Serialization.Formatters.Binary.BinaryFormatter();
                     f.AssemblyFormat = System.Runtime.Serialization.Formatters.FormatterAssemblyStyle.Simple;
                     using (System.IO.FileStream fs = new System.IO.FileStream(filename, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.None))
@@ -66,6 +76,7 @@ namespace LaserGRBL
                         dic = (System.Collections.Generic.Dictionary<string, object>)f.Deserialize(fs);
                         fs.Close();
                     }
+#endif
                 }
 
             }
@@ -85,8 +96,18 @@ namespace LaserGRBL
                 if (ExistObject(key))
                 {
                     object obj = dic[key];
-                    if (obj != null && obj.GetType() == typeof(T))
-                        return (T)obj;
+                    if (obj != null)
+                    {
+                        if (obj.GetType() == typeof(T))
+                            return (T)obj;
+#if LINUX_PORT
+                        // Newtonsoft.Json deserializes integers as Int64 and floats as Double
+                        if (typeof(T).IsEnum)
+                            return (T)Enum.ToObject(typeof(T), Convert.ToInt64(obj));
+                        if (obj is IConvertible && typeof(IConvertible).IsAssignableFrom(typeof(T)))
+                            return (T)Convert.ChangeType(obj, typeof(T));
+#endif
+                    }
                 }
             }
             catch
@@ -171,6 +192,11 @@ namespace LaserGRBL
                 System.Diagnostics.Debug.WriteLine($"Save setting file [{LastCause}]");
                 try
                 {
+#if LINUX_PORT
+                    var jSettings = new Newtonsoft.Json.JsonSerializerSettings { TypeNameHandling = Newtonsoft.Json.TypeNameHandling.Auto, Formatting = Newtonsoft.Json.Formatting.Indented };
+                    string json = Newtonsoft.Json.JsonConvert.SerializeObject(dic, jSettings);
+                    System.IO.File.WriteAllText(filename, json);
+#else
                     System.Runtime.Serialization.Formatters.Binary.BinaryFormatter f = new System.Runtime.Serialization.Formatters.Binary.BinaryFormatter();
                     f.AssemblyFormat = System.Runtime.Serialization.Formatters.FormatterAssemblyStyle.Simple;
                     using (System.IO.FileStream fs = new System.IO.FileStream(filename, System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.None))
@@ -178,6 +204,7 @@ namespace LaserGRBL
                         f.Serialize(fs, dic);
                         fs.Close();
                     }
+#endif
                 }
                 catch { }
             }

@@ -1,0 +1,110 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LaserGRBL</RootNamespace>
+    <AssemblyName>LaserGRBL.Core</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);LINUX_PORT</DefineConstants>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>CS0168;CS0169;CS0219;CS0414;CS0618;CS0649;CS1591;CS8632;SYSLIB0011;SYSLIB0014;SYSLIB0021;SYSLIB0022;CA1416</NoWarn>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Product>Theseus GRBL Core</Product>
+    <Authors>Felipe Denis C. (Denisovich728); based on LaserGRBL by Diego Settimi (arkypita)</Authors>
+    <Company>Denisovich728</Company>
+    <Copyright>Copyright (c) 2026 Felipe Denis C. (Denisovich728) — Derivative of LaserGRBL (c) 2016-2024 Diego Settimi (arkypita)</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TheseusGRBL" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="2.88.9" />
+    <PackageReference Include="Svg.Skia" Version="2.0.0.4" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- Embedded CSV code tables (exact original resource names: LaserGRBL.CSV.*) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\LaserGRBL\CSV\*.csv" LogicalName="LaserGRBL.CSV.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\LaserGRBL\Strings*.resx" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Original LaserGRBL Core, Hardware Communication & Converters (linked verbatim) -->
+  <ItemGroup>
+    <!-- Localization -->
+    <Compile Include="..\LaserGRBL\Strings.Designer.cs" Link="Strings.Designer.cs" />
+    <Compile Include="..\LaserGRBL\Resources\ResourceHelper.cs" Link="Resources\ResourceHelper.cs" />
+    <!-- Core -->
+    <Compile Include="..\LaserGRBL\Core\GrblCore.cs" Link="Core\GrblCore.cs" />
+    <Compile Include="..\LaserGRBL\Core\MarlinCore.cs" Link="Core\MarlinCore.cs" />
+    <Compile Include="..\LaserGRBL\Core\SmoothieCore.cs" Link="Core\SmoothieCore.cs" />
+    <Compile Include="..\LaserGRBL\Core\VigoCore.cs" Link="Core\VigoCore.cs" />
+
+    <!-- Root core models -->
+    <Compile Include="..\LaserGRBL\GrblFile.cs" Link="GrblFile.cs" />
+    <Compile Include="..\LaserGRBL\GrblCommand.cs" Link="GrblCommand.cs" />
+    <Compile Include="..\LaserGRBL\StateBuilder.cs" Link="StateBuilder.cs" />
+    <Compile Include="..\LaserGRBL\ColorScheme.cs" Link="ColorScheme.cs" />
+    <Compile Include="..\LaserGRBL\Settings.cs" Link="Settings.cs" />
+    <Compile Include="..\LaserGRBL\CustomButton.cs" Link="CustomButton.cs" />
+    <Compile Include="..\LaserGRBL\HotKeysManager.cs" Link="HotKeysManager.cs" />
+    <Compile Include="..\LaserGRBL\UsageStats.cs" Link="UsageStats.cs" />
+    <Compile Include="..\LaserGRBL\Telegram.cs" Link="Telegram.cs" />
+    <Compile Include="..\LaserGRBL\UrlManager.cs" Link="UrlManager.cs" />
+
+    <!-- ComWrapper: ALL original hardware wrappers preserved -->
+    <Compile Include="..\LaserGRBL\ComWrapper\**\*.cs" Link="ComWrapper\%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <!-- GrblEmulator (excluding WinForms EmulatorUI) -->
+    <Compile Include="..\LaserGRBL\GrblEmulator\Grblv11Emulator.cs" Link="GrblEmulator\Grblv11Emulator.cs" />
+
+    <!-- CSV code tables -->
+    <Compile Include="..\LaserGRBL\CSV\CsvDictionary.cs" Link="CSV\CsvDictionary.cs" />
+    <Compile Include="..\LaserGRBL\CSV\FormattedMessage.cs" Link="CSV\FormattedMessage.cs" />
+
+    <!-- Logger -->
+    <Compile Include="..\LaserGRBL\Logger\*.cs" Link="Logger\%(Filename)%(Extension)" />
+
+    <!-- Clipper, CsPotrace, Hershey (100% preserved algorithms) -->
+    <Compile Include="..\LaserGRBL\Clipper\*.cs" Link="Clipper\%(Filename)%(Extension)" />
+    <Compile Include="..\LaserGRBL\CsPotrace\**\*.cs" Link="CsPotrace\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\LaserGRBL\Hershey\*.cs" Link="Hershey\%(Filename)%(Extension)" />
+
+    <!-- RasterConverter engine + all dithering algorithms -->
+    <Compile Include="..\LaserGRBL\RasterConverter\ImageProcessor.cs" Link="RasterConverter\ImageProcessor.cs" />
+    <Compile Include="..\LaserGRBL\RasterConverter\ImageTransform.cs" Link="RasterConverter\ImageTransform.cs" />
+    <Compile Include="..\LaserGRBL\RasterConverter\Dithering\*.cs" Link="RasterConverter\Dithering\%(Filename)%(Extension)" />
+
+    <!-- SvgConverter engine -->
+    <Compile Include="..\LaserGRBL\SvgConverter\BezierTools.cs" Link="SvgConverter\BezierTools.cs" />
+    <Compile Include="..\LaserGRBL\SvgConverter\GCodeFromSVG.cs" Link="SvgConverter\GCodeFromSVG.cs" />
+    <Compile Include="..\LaserGRBL\SvgConverter\gcodeRelated.cs" Link="SvgConverter\gcodeRelated.cs" />
+
+    <!-- Autotrace wrapper -->
+    <Compile Include="..\LaserGRBL\Autotrace\Autotrace.cs" Link="Autotrace\Autotrace.cs" />
+
+    <!-- Sound -->
+    <Compile Include="..\LaserGRBL\Sound\SoundEvent.cs" Link="Sound\SoundEvent.cs" />
+
+    <!-- Tools (non-WinForms) -->
+    <Compile Include="..\LaserGRBL\Tools\Cronometro.cs" Link="Tools\Cronometro.cs" />
+    <Compile Include="..\LaserGRBL\Tools\ExpressionEvaluator.cs" Link="Tools\ExpressionEvaluator.cs" />
+    <Compile Include="..\LaserGRBL\Tools\HiResTimer.cs" Link="Tools\HiResTimer.cs" />
+    <Compile Include="..\LaserGRBL\Tools\Json.cs" Link="Tools\Json.cs" />
+    <Compile Include="..\LaserGRBL\Tools\MathHelper.cs" Link="Tools\MathHelper.cs" />
+    <Compile Include="..\LaserGRBL\Tools\MobileAverageCalculator.cs" Link="Tools\MobileAverageCalculator.cs" />
+    <Compile Include="..\LaserGRBL\Tools\OSHelper.cs" Link="Tools\OSHelper.cs" />
+    <Compile Include="..\LaserGRBL\Tools\Project.cs" Link="Tools\Project.cs" />
+    <Compile Include="..\LaserGRBL\Tools\RetainedSetting.cs" Link="Tools\RetainedSetting.cs" />
+    <Compile Include="..\LaserGRBL\Tools\Serializer.cs" Link="Tools\Serializer.cs" />
+    <Compile Include="..\LaserGRBL\Tools\TaskScheduler.cs" Link="Tools\TaskScheduler.cs" />
+    <Compile Include="..\LaserGRBL\Tools\ThreadClass.cs" Link="Tools\ThreadClass.cs" />
+    <Compile Include="..\LaserGRBL\Tools\WinAPI.cs" Link="Tools\WinAPI.cs" />
+    <Compile Include="..\LaserGRBL\Tools\WordWrap.cs" Link="Tools\WordWrap.cs" />
+  </ItemGroup>
+
+</Project>

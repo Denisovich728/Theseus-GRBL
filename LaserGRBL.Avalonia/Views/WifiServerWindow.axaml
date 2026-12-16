@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LaserGRBL.Avalonia.Views.WifiServerWindow"
+        Title="Wi-Fi y Servidor SD Autónomo — Theseus GRBL"
+        Icon="avares://TheseusGRBL/Assets/theseus.png"
+        Width="560" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        Background="#1E2228">
+    <StackPanel Margin="16" Spacing="12">
+        <!-- Section 1: Connect Engraver to Laptop's Wi-Fi -->
+        <Border Background="#232830" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" Padding="12">
+            <StackPanel Spacing="8">
+                <TextBlock Text="1. Conectar la grabadora a tu red Wi-Fi (requiere placa con Wi-Fi)" FontWeight="SemiBold" Foreground="#7CC7FF" />
+
+                <Grid ColumnDefinitions="150,*">
+                    <TextBlock Text="Firmware / Placa" VerticalAlignment="Center" />
+                    <ComboBox x:Name="BoardTypeCombo" Grid.Column="1" HorizontalAlignment="Stretch" />
+                </Grid>
+
+                <Grid ColumnDefinitions="150,*,Auto">
+                    <TextBlock Text="Red Wi-Fi (SSID)" VerticalAlignment="Center" />
+                    <TextBox x:Name="SsidBox" Grid.Column="1" Watermark="Nombre de tu Wi-Fi..." Margin="0,0,4,0" />
+                    <Button Grid.Column="2" Content="⟳" Click="OnDetectSsid" ToolTip.Tip="Detectar Wi-Fi y contraseña actuales de Linux" />
+                </Grid>
+
+                <Grid ColumnDefinitions="150,*">
+                    <TextBlock Text="Contraseña Wi-Fi" VerticalAlignment="Center" />
+                    <TextBox x:Name="PasswordBox" Grid.Column="1" PasswordChar="•" Watermark="Contraseña de la red..." />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="📶 Ver redes 2.4GHz" Click="OnScanEspWifi" ToolTip.Tip="Envía [ESP410] por USB para ver qué redes Wi-Fi 2.4 GHz detecta la grabadora" />
+                    <Button Content="🔍 Consultar IP (Consola)" Click="OnQueryIp" ToolTip.Tip="Envía [ESP111] / $I por USB para ver la IP en la consola" />
+                    <Button x:Name="ConfigureWifiBtn" Content="📡 Configurar Wi-Fi por USB" Click="OnConfigureWifi" Classes="accent" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Section 2: Upload G-Code to SD & Run Autonomously -->
+        <Border Background="#232830" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" Padding="12">
+            <StackPanel Spacing="8">
+                <TextBlock Text="2. Subir archivo preparado a SD, iniciar y desconectar PC" FontWeight="SemiBold" Foreground="#7CE89A" />
+
+                <Grid ColumnDefinitions="150,*,Auto,Auto">
+                    <TextBlock Text="IP de la grabadora" VerticalAlignment="Center" />
+                    <TextBox x:Name="IpBox" Grid.Column="1" Watermark="192.168.1.50" Margin="0,0,4,0" />
+                    <Button Grid.Column="2" Content="Probar" Click="OnPingServer" Margin="0,0,4,0" />
+                    <Button Grid.Column="3" Content="🌐 Abrir Página" Click="OnOpenWebPage" />
+                </Grid>
+
+                <Grid ColumnDefinitions="150,*">
+                    <TextBlock Text="Archivo en SD" VerticalAlignment="Center" />
+                    <TextBox x:Name="RemoteFileBox" Grid.Column="1" Text="laser_job.nc" />
+                </Grid>
+
+                <CheckBox x:Name="AutoDisconnectCheck" Content="Desconectar cable USB automáticamente al iniciar en SD" IsChecked="True" />
+
+                <TextBlock x:Name="StatusText" FontSize="12" Foreground="#DCE3EC" TextWrapping="Wrap" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+                    <Button Content="Cerrar" Width="85" Click="OnClose" />
+                    <Button x:Name="UploadAndRunBtn" Content="🚀 Subir archivo e Iniciar en SD" Classes="accent" Click="OnUploadAndRun" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Window>

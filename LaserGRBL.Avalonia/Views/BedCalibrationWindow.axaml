@@ -1,0 +1,98 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LaserGRBL.Avalonia.Views.BedCalibrationWindow"
+        Title="Calibración de Cama, Esquinas y Paredes — Theseus GRBL"
+        Icon="avares://TheseusGRBL/Assets/theseus.png"
+        Width="660" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        Background="#1E2228">
+    <StackPanel Margin="16" Spacing="10">
+        <!-- Live Machine Position -->
+        <Border Background="#252A32" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" Padding="10">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="Posición actual del cabezal (usa ↑ ↓ ← → del teclado para mover)" FontWeight="SemiBold" Foreground="#7CC7FF" />
+                    <TextBlock x:Name="LivePosText" Text="MPos: 0.00, 0.00  |  WPos: 0.00, 0.00  |  Estado: Disconnected" FontFamily="Monospace" FontSize="12.5" />
+                    <TextBlock Text="Atajos: Flechas = paso normal | Shift+Flechas = 25 mm | Ctrl+Flechas = 0.5 mm | Esc = Parar" FontSize="11" Foreground="#9AA4B2" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Text="Paso (mm):" FontSize="11" Foreground="#9AA4B2" />
+                    <NumericUpDown x:Name="StepNum" Width="88" Minimum="0.1" Maximum="100" Increment="1" Value="5" FormatString="0.0" />
+                    <Button Content="⌖ Fijar 0,0 aquí" Click="OnSetZeroHere" Classes="accent" FontSize="11" Padding="6,3" ToolTip.Tip="Establece X=0, Y=0 persistente en la posición actual (G10 L20 P1)" />
+                    <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                        <Button Content="Tope X" Click="OnSetMaxXHere" FontSize="11" Padding="6,2" ToolTip.Tip="Fijar posición X actual como Techo X" />
+                        <Button Content="Tope Y" Click="OnSetMaxYHere" FontSize="11" Padding="6,2" ToolTip.Tip="Fijar posición Y actual como Techo Y" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 4 Corners Manual Assisted Mapping -->
+        <Border Background="#232830" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" Padding="10">
+            <StackPanel Spacing="8">
+                <TextBlock Text="1. Mapear las 4 esquinas (mueve el cabezal con las flechas y captura cada esquina)" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,2">
+                    <Button x:Name="BtnCapTL" Grid.Row="0" Grid.Column="0" Margin="3" HorizontalAlignment="Stretch" Click="OnCaptureTL">
+                        <StackPanel>
+                            <TextBlock Text="↖ Capturar Sup-Izq (TL)" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="TxtTL" Text="Sin capturar" FontSize="11" Foreground="#9AA4B2" HorizontalAlignment="Center" FontFamily="Monospace" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnCapTR" Grid.Row="0" Grid.Column="1" Margin="3" HorizontalAlignment="Stretch" Click="OnCaptureTR">
+                        <StackPanel>
+                            <TextBlock Text="↗ Capturar Sup-Der (TR)" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="TxtTR" Text="Sin capturar" FontSize="11" Foreground="#9AA4B2" HorizontalAlignment="Center" FontFamily="Monospace" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnCapBL" Grid.Row="1" Grid.Column="0" Margin="3" HorizontalAlignment="Stretch" Click="OnCaptureBL">
+                        <StackPanel>
+                            <TextBlock Text="↙ Capturar Inf-Izq (BL)" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="TxtBL" Text="Sin capturar" FontSize="11" Foreground="#9AA4B2" HorizontalAlignment="Center" FontFamily="Monospace" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnCapBR" Grid.Row="1" Grid.Column="1" Margin="3" HorizontalAlignment="Stretch" Click="OnCaptureBR">
+                        <StackPanel>
+                            <TextBlock Text="↘ Capturar Inf-Der (BR)" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="TxtBR" Text="Sin capturar" FontSize="11" Foreground="#9AA4B2" HorizontalAlignment="Center" FontFamily="Monospace" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Automatic Wall Detection (Limit Switches) -->
+        <Border Background="#232830" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" Padding="10">
+            <StackPanel Spacing="6">
+                <TextBlock Text="2. Detección automática de paredes (requiere Limit Switches / $21=1)" FontWeight="SemiBold" />
+                <TextBlock Text="Si tu máquina tiene finales de carrera, avanza suave hasta disparar Hard Limit (ALARM:1), guarda la coordenada absoluta, desbloquea ($X) y retrocede el margen. Si NO tiene switches, usa el paso 1 con las flechas."
+                           FontSize="11" Foreground="#9AA4B2" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Content="⬅ Detectar Pared -X" Click="OnProbeMinX" />
+                    <Button Content="➡ Detectar Pared +X" Click="OnProbeMaxX" />
+                    <Button Content="⬇ Detectar Pared -Y" Click="OnProbeMinY" />
+                    <Button Content="⬆ Detectar Pared +Y" Click="OnProbeMaxY" />
+                    <Button x:Name="StopProbeBtn" Content="⏹ Parar" Click="OnStopProbe" IsEnabled="False" />
+                </StackPanel>
+                <TextBlock x:Name="ProbeStatusText" FontSize="11.5" Foreground="#F5C065" />
+            </StackPanel>
+        </Border>
+
+        <!-- Computed Absolute Bounds & Center -->
+        <Border Background="#1B232D" BorderBrush="#3B536E" BorderThickness="1" CornerRadius="6" Padding="10">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Resultado calculado (coordenadas absolutas)" FontWeight="SemiBold" Foreground="#7CC7FF" />
+                <TextBlock x:Name="SummaryBoundsText" FontFamily="Monospace" FontSize="12.5" />
+                <TextBlock x:Name="SummaryCenterText" FontFamily="Monospace" FontSize="12.5" Foreground="#7CE89A" />
+                <TextBlock x:Name="ConfigPathText" FontSize="11" Foreground="#8A96A6" />
+            </StackPanel>
+        </Border>
+
+        <!-- Footer Actions -->
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="⌖ Ir al Centro Calculado" Click="OnTestGoCenter" />
+            <Button Content="Escribir $130/$131 a GRBL" Click="OnWriteGrblTravel" ToolTip.Tip="Guarda el recorrido máximo X/Y en la EEPROM de GRBL" />
+            <Button Content="Cerrar" Width="80" Click="OnClose" />
+            <Button Content="Guardar Config" Width="130" Classes="accent" Click="OnSave" />
+        </StackPanel>
+    </StackPanel>
+</Window>

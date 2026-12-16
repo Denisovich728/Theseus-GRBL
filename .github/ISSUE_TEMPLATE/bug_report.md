@@ -24,10 +24,10 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Hardware and software configuration (please complete the following information):**
- - Windows version
+ - OS and version (Linux distro / Windows version)
  - Engraver brand and model
  - Grbl version (i.e. 0.9j, 1.1f)
- - LaserGRBL version
+ - Theseus GRBL version
 
 **Additional context**
 Add any other context about the problem here.

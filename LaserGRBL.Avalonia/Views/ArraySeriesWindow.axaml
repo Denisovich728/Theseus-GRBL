@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LaserGRBL.Avalonia.Views.ArraySeriesWindow"
+        Title="Modo en Serie / Matriz (Step &amp; Repeat) — Theseus GRBL"
+        Icon="avares://TheseusGRBL/Assets/theseus.png"
+        Width="490" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        Background="#1E2228">
+    <StackPanel Margin="16" Spacing="10">
+        <TextBlock Text="Repetir el diseño cargado en serie (una copia tras otra)" FontWeight="SemiBold" Foreground="#7CC7FF" />
+
+        <Grid ColumnDefinitions="175,*,*">
+            <TextBlock Text="Columnas (X) / Filas (Y)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="ColsNum" Grid.Column="1" Minimum="1" Maximum="50" Value="2" Margin="0,0,4,0" ValueChanged="OnParamsChanged" />
+            <NumericUpDown x:Name="RowsNum" Grid.Column="2" Minimum="1" Maximum="50" Value="1" ValueChanged="OnParamsChanged" />
+        </Grid>
+
+        <Grid ColumnDefinitions="175,*,*">
+            <TextBlock Text="Espaciado X / Y (mm)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="GapXNum" Grid.Column="1" Minimum="0" Maximum="500" Increment="1" Value="5" FormatString="0.0" Margin="0,0,4,0" ValueChanged="OnParamsChanged" />
+            <NumericUpDown x:Name="GapYNum" Grid.Column="2" Minimum="0" Maximum="500" Increment="1" Value="5" FormatString="0.0" ValueChanged="OnParamsChanged" />
+        </Grid>
+
+        <Grid ColumnDefinitions="175,*,*">
+            <TextBlock Text="Pasadas / Z-Step (mm)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="PassesNum" Grid.Column="1" Minimum="1" Maximum="50" Value="1" Margin="0,0,4,0" ValueChanged="OnParamsChanged" />
+            <NumericUpDown x:Name="ZStepNum" Grid.Column="2" Minimum="0" Maximum="20" Increment="0.5" Value="0" FormatString="0.0" />
+        </Grid>
+
+        <Grid ColumnDefinitions="175,*">
+            <TextBlock Text="Posición del bloque" VerticalAlignment="Center" />
+            <ComboBox x:Name="PlacementCombo" Grid.Column="1" HorizontalAlignment="Stretch" />
+        </Grid>
+
+        <Grid ColumnDefinitions="175,*,*">
+            <TextBlock Text="Descanso cada (pzs / seg)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="RestEveryNum" Grid.Column="1" Minimum="0" Maximum="50" Value="0" Margin="0,0,4,0" ValueChanged="OnParamsChanged" ToolTip.Tip="0 = sin descanso; ej. 3 = descansar cada 3 piezas" />
+            <NumericUpDown x:Name="RestSecNum" Grid.Column="2" Minimum="5" Maximum="600" Increment="5" Value="30" ValueChanged="OnParamsChanged" ToolTip.Tip="Duración del descanso en segundos con láser apagado" />
+        </Grid>
+
+        <Border Background="#252A32" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" Padding="10">
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="SummaryText" FontFamily="Monospace" FontSize="12" Foreground="#DCE3EC" TextWrapping="Wrap" />
+                <TextBlock x:Name="WarningText" FontSize="11.5" Foreground="#F56565" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button Content="⚡ Llenar Cama" Click="OnFillBed" ToolTip.Tip="Ajusta Columnas y Filas al máximo que cabe en la cama calibrada" />
+            <Button Content="Restaurar 1" Click="OnRestoreSingle" ToolTip.Tip="Vuelve al diseño original de 1 sola pieza" />
+            <Button Content="Cancelar" Width="76" Click="OnCancel" />
+            <Button Content="Exportar .nc" Width="98" Click="OnApplyAndExport" />
+            <Button Content="Aplicar al Visor" Width="120" Classes="accent" Click="OnApply" />
+        </StackPanel>
+    </StackPanel>
+</Window>

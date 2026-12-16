@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LaserGRBL.Avalonia.Views.GrblConfigWindow"
+        Title="Configuración GRBL ($$) — Theseus GRBL"
+        Icon="avares://TheseusGRBL/Assets/theseus.png"
+        Width="740" Height="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E2228">
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="12">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+            <Button Content="⟳ Leer de la máquina ($$)" Click="OnRefresh" Classes="accent" />
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="#9AA4B2" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel x:Name="ParamsPanel" Spacing="4" />
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+            <TextBox x:Name="ManualParamBox" Grid.Column="0" Watermark="Enviar parámetro directo (ej. $130=300, $32=1, $21=1)..." FontFamily="Monospace" />
+            <Button Grid.Column="1" Content="Enviar" Margin="6,0,0,0" Click="OnSendManualParam" />
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Cerrar" Width="90" Click="OnClose" />
+            <Button Content="Escribir cambios" Width="140" Classes="accent" Click="OnWrite" />
+        </StackPanel>
+    </Grid>
+</Window>

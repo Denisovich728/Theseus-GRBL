@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SetupExeName Condition="'$(SetupExeName)' == ''">TheseusGRBL_Setup_Win64</SetupExeName>
+    <SetupIcon Condition="'$(SetupIcon)' == ''">..\..\LaserGRBL.Avalonia\Assets\theseus.ico</SetupIcon>
+    <AppTitle Condition="'$(AppTitle)' == ''">Theseus GRBL</AppTitle>
+    <InstallDirName Condition="'$(InstallDirName)' == ''">TheseusGRBL</InstallDirName>
+    <MainExeName Condition="'$(MainExeName)' == ''">TheseusGRBL.exe</MainExeName>
+    <Publisher Condition="'$(Publisher)' == ''">Felipe Denis C. (Denisovich728)</Publisher>
+    <AppVersion Condition="'$(AppVersion)' == ''">1.0.0</AppVersion>
+    <RegKeyName Condition="'$(RegKeyName)' == ''">TheseusGRBL</RegKeyName>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Authors>Felipe Denis C. (Denisovich728); based on LaserGRBL by Diego Settimi (arkypita)</Authors>
+    <Copyright>Copyright (c) 2026 Felipe Denis C. (Denisovich728) — Derivative of LaserGRBL (c) 2016-2024 Diego Settimi (arkypita)</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <AssemblyName>$(SetupExeName)</AssemblyName>
+    <ApplicationIcon>$(SetupIcon)</ApplicationIcon>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AppTitle</_Parameter1>
+      <_Parameter2>$(AppTitle)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>InstallDirName</_Parameter1>
+      <_Parameter2>$(InstallDirName)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>MainExeName</_Parameter1>
+      <_Parameter2>$(MainExeName)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>Publisher</_Parameter1>
+      <_Parameter2>$(Publisher)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AppVersion</_Parameter1>
+      <_Parameter2>$(AppVersion)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RegKeyName</_Parameter1>
+      <_Parameter2>$(RegKeyName)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

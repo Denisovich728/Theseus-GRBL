@@ -1,13 +1,19 @@
-﻿//Copyright (c) 2016-2021 Diego Settimi - https://github.com/arkypita/
+//Copyright (c) 2016-2021 Diego Settimi - https://github.com/arkypita/
 
 // This program is free software; you can redistribute it and/or modify  it under the terms of the GPLv3 General Public License as published by  the Free Software Foundation; either version 3 of the License, or (at  your option) any later version.
 // This program is distributed in the hope that it will be useful, but  WITHOUT ANY WARRANTY; without even the implied warranty of  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GPLv3  General Public License for more details.
 // You should have received a copy of the GPLv3 General Public License  along with this program; if not, write to the Free Software  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307,  USA. using System;
+// Modified 2026 by Felipe Denis C. (Denisovich728) for Theseus GRBL (LINUX_PORT compatibility; see NOTICE.md).
 using System;
 using MySerialPort;
 
 namespace LaserGRBL.ComWrapper
 {
+#if LINUX_PORT
+	// On .NET Linux, MySerialPort requires Mono's libMonoPosixHelper.so;
+	// route UsbSerial2 cleanly to native System.IO.Ports (UsbSerial).
+	class UsbSerial2 : UsbSerial { }
+#else
 	class UsbSerial2 : IComWrapper
 	{
 		private SerialPort com = null;
@@ -169,4 +175,5 @@ namespace LaserGRBL.ComWrapper
 		{ return com != null && com.BytesToRead > 0; }
 
 	}
+#endif
 }

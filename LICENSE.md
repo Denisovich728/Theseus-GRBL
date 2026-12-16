@@ -1,5 +1,19 @@
 ------------------------------------------------------------------------------
-COPYRIGHT NOTICE FOR LaserGRBL:
+COPYRIGHT NOTICE FOR Theseus GRBL (DERIVATIVE WORK):
+------------------------------------------------------------------------------
+
+Theseus GRBL - Cross-platform Laser CNC Controller (Linux & Windows)
+
+Copyright (c) 2026 Felipe Denis C. (GitHub: Denisovich728)
+
+Theseus GRBL is a derivative work based on LaserGRBL (Copyright (c) 2016
+Diego Settimi). This program is free software: you can redistribute it and/or
+modify it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version.
+
+------------------------------------------------------------------------------
+COPYRIGHT NOTICE FOR LaserGRBL (ORIGINAL WORK):
 ------------------------------------------------------------------------------
 
 LaserGRBL - Laser optimized GUI for Grbl

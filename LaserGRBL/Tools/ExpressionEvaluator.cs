@@ -1,4 +1,5 @@
-﻿using System;
+// Modified 2026 by Felipe Denis C. (Denisovich728) for Theseus GRBL (LINUX_PORT compatibility; see NOTICE.md).
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Reflection;
@@ -1047,11 +1048,17 @@ namespace Tools
 
 			AssemblyName assemblyName = new AssemblyName();
 			assemblyName.Name = "EmittedAssembly";
+#if LINUX_PORT
+			AssemblyBuilder assembly = AssemblyBuilder.DefineDynamicAssembly(
+				assemblyName,
+				AssemblyBuilderAccess.Run);
+#else
 			AssemblyBuilder assembly = Thread.GetDomain().DefineDynamicAssembly(
 				//AssemblyBuilder assembly = NewAppDomain.DefineDynamicAssembly(
 				assemblyName,
 				//AssemblyBuilderAccess.Save);
 				AssemblyBuilderAccess.Run);
+#endif
 			//AssemblyBuilderAccess.RunAndSave);
 
 			// Add Dynamic Module

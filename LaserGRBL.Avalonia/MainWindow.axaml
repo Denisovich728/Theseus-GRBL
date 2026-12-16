@@ -1,0 +1,248 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:LaserGRBL.Avalonia.Controls"
+        x:Class="LaserGRBL.Avalonia.MainWindow"
+        Title="Theseus GRBL"
+        Icon="avares://TheseusGRBL/Assets/theseus.png"
+        Width="1360" Height="840"
+        MinWidth="1020" MinHeight="660"
+        Background="#1E2228">
+
+    <DockPanel>
+        <!-- Top Menu Bar -->
+        <Menu DockPanel.Dock="Top" Background="#252A32">
+            <MenuItem Header="_Archivo">
+                <MenuItem Header="_Abrir archivo (G-Code / Imagen / SVG / DXF)..." Click="OnOpenFile" />
+                <MenuItem Header="A_gregar archivo (Append)..." Click="OnAppendFile" />
+                <MenuItem Header="_Exportar / Guardar G-Code (.nc)..." Click="OnSaveFile" />
+                <Separator />
+                <MenuItem Header="_Salir" Click="OnExit" />
+            </MenuItem>
+            <MenuItem Header="_Diseño / Centrado">
+                <MenuItem Header="Alinear esquina Inf-Izq al Origen (0,0)" Click="OnAlignOriginBottomLeft" />
+                <MenuItem Header="Centrar diseño en el Origen (0,0)" Click="OnCenterDesignAtZero" />
+                <MenuItem Header="Centrar diseño en la Cama calibrada" Click="OnCenterDesignOnBed" />
+                <MenuItem Header="▦ Modo en Serie / Matriz (Repetir copias)..." Click="OnOpenArraySeries" />
+                <Separator />
+                <MenuItem Header="Ir al Centro de la Cama calibrada" Click="OnGoBedCenter" />
+                <MenuItem Header="📐 Calibrar Cama / Mapear Esquinas y Paredes..." Click="OnOpenBedCalibration" />
+            </MenuItem>
+            <MenuItem Header="_Grbl">
+                <MenuItem Header="_Conectar / Desconectar" Click="OnConnectToggle" />
+                <Separator />
+                <MenuItem Header="_Reset GRBL (Ctrl-X)" Click="OnReset" />
+                <MenuItem Header="_Homing ($H)" Click="OnHoming" />
+                <MenuItem Header="_Desbloquear ($X)" Click="OnUnlock" />
+                <MenuItem Header="Fijar Origen XY (G10 L20 P1 X0 Y0)" Click="OnSetZero" />
+                <Separator />
+                <MenuItem Header="C_onfiguración GRBL ($$)..." Click="OnOpenGrblConfig" />
+                <MenuItem Header="📡 Wi-Fi / Servidor SD Autónomo..." Click="OnOpenWifiServer" />
+            </MenuItem>
+            <MenuItem Header="_Vista">
+                <MenuItem Header="Ajustar a pantalla (Fit)" Click="OnFitView" />
+                <MenuItem x:Name="ShowOffMovesMenu" Header="Mostrar movimientos rápidos (Laser Off)" ToggleType="CheckBox" IsChecked="True" Click="OnToggleViewOptions" />
+                <MenuItem x:Name="ShowBBoxMenu" Header="Mostrar caja delimitadora" ToggleType="CheckBox" IsChecked="True" Click="OnToggleViewOptions" />
+                <MenuItem x:Name="ShowBedMenu" Header="Mostrar área de cama" ToggleType="CheckBox" IsChecked="True" Click="OnToggleViewOptions" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Bottom Status Bar -->
+        <Border DockPanel.Dock="Bottom" Background="#252A32" BorderBrush="#333A45" BorderThickness="0,1,0,0" Padding="10,5">
+            <Grid ColumnDefinitions="155,215,215,*,135,145">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#E05252" />
+                    <TextBlock x:Name="StatusText" Text="Disconnected" FontWeight="SemiBold" />
+                </StackPanel>
+                <TextBlock x:Name="MPosText" Grid.Column="1" Text="MPos: 0.00, 0.00, 0.00" VerticalAlignment="Center" Foreground="#B4BDC8" FontFamily="Monospace" FontSize="12" />
+                <TextBlock x:Name="WPosText" Grid.Column="2" Text="WPos: 0.00, 0.00, 0.00" VerticalAlignment="Center" Foreground="#7CC7FF" FontFamily="Monospace" FontSize="12" />
+                <Grid Grid.Column="3" Margin="10,0" VerticalAlignment="Center">
+                    <ProgressBar x:Name="JobProgress" Minimum="0" Maximum="100" Value="0" Height="18" />
+                    <TextBlock x:Name="TelemetryText" Text="Listo" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               FontFamily="Monospace" FontSize="11" FontWeight="SemiBold" Foreground="#F5F7FA" />
+                </Grid>
+                <TextBlock x:Name="LineCountText" Grid.Column="4" Text="0 / 0" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#B4BDC8" FontFamily="Monospace" FontSize="12" />
+                <TextBlock x:Name="CursorCoordText" Grid.Column="5" Text="X: 0.0  Y: 0.0" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#9AA4B2" FontFamily="Monospace" FontSize="12" />
+            </Grid>
+        </Border>
+
+        <!-- Main Split Layout -->
+        <Grid ColumnDefinitions="340,*" Margin="8">
+            <!-- LEFT SIDEBAR: Connection + Playback + Console -->
+            <Border Grid.Column="0" Background="#232830" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,8,0">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                    <!-- Connection Section -->
+                    <StackPanel Grid.Row="0" Spacing="6">
+                        <TextBlock Text="Conexión / Hardware" FontWeight="SemiBold" Foreground="#DCE3EC" />
+
+                        <Grid ColumnDefinitions="*,*">
+                            <ComboBox x:Name="WrapperCombo" Grid.Column="0" HorizontalAlignment="Stretch" Margin="0,0,4,0" ToolTip.Tip="Driver / Protocolo de comunicación" />
+                            <ComboBox x:Name="FirmwareCombo" Grid.Column="1" HorizontalAlignment="Stretch" Margin="4,0,0,0" SelectionChanged="OnFirmwareChanged" ToolTip.Tip="Tipo de Firmware" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <ComboBox x:Name="PortCombo" Grid.Column="0" HorizontalAlignment="Stretch" Margin="0,0,4,0" PlaceholderText="COM3 / /dev/ttyUSB0" />
+                            <Button Grid.Column="1" Content="⟳" Click="OnRefreshPorts" ToolTip.Tip="Refrescar puertos serie" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*">
+                            <ComboBox x:Name="BaudCombo" Grid.Column="0" HorizontalAlignment="Stretch" Margin="0,0,4,0" />
+                            <Button x:Name="ConnectBtn" Grid.Column="1" Content="Conectar" HorizontalAlignment="Stretch" Classes="accent" Margin="4,0,0,0" Click="OnConnectToggle" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Playback & Quick Actions -->
+                    <StackPanel Grid.Row="1" Spacing="6" Margin="0,10,0,8">
+                        <Separator />
+                        <UniformGrid Columns="4" Rows="1">
+                            <Button x:Name="RunBtn" Content="▶ Run" Click="OnRun" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            <Button x:Name="HoldBtn" Content="⏸ Hold" Click="OnFeedHold" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            <Button x:Name="ResumeBtn" Content="⏯ Cont" Click="OnResume" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            <Button x:Name="ResetBtn" Content="⏹ Reset" Click="OnReset" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                        </UniformGrid>
+                        <UniformGrid Columns="4" Rows="1">
+                            <Button Content="⌂ Homing" Click="OnHoming" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            <Button Content="🔓 Unlock" Click="OnUnlock" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            <Button Content="⌖ Zero XY" Click="OnSetZero" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            <Button Content="⊕ Centro" Click="OnGoBedCenter" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Ir al centro de la cama calibrada" />
+                        </UniformGrid>
+                    </StackPanel>
+
+                    <!-- Live G-Code Console Log (Selectable & Copyable) -->
+                    <Grid Grid.Row="2" RowDefinitions="Auto,*">
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="0,0,0,3">
+                            <TextBlock Text="Consola (seleccionable)" FontSize="11" Foreground="#8A96A6" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <Button Content="Copiar" Click="OnCopyLog" Padding="6,1" FontSize="10.5" ToolTip.Tip="Copiar todo el log al portapapeles" />
+                            <Button Content="Limpiar" Click="OnClearLog" Padding="6,1" FontSize="10.5" ToolTip.Tip="Limpiar consola" />
+                        </StackPanel>
+                        <Border Grid.Row="1" Background="#171A20" BorderBrush="#333A45" BorderThickness="1" CornerRadius="4" Padding="2">
+                            <TextBox x:Name="LogTextBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                     Background="Transparent" BorderThickness="0" FontFamily="Monospace" FontSize="11.5"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Manual Command Input -->
+                    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                        <TextBox x:Name="CmdInput" Grid.Column="0" Watermark="Comando G-Code (ej. $$, G0 X10)..." KeyDown="OnCmdInputKeyDown" FontFamily="Monospace" />
+                        <Button Grid.Column="1" Content="Enviar" Margin="4,0,0,0" Click="OnSendManualCmd" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT AREA: Preview Canvas + Enhanced Jog / Centering / Coords Controller -->
+            <Grid Grid.Column="1" RowDefinitions="*,Auto">
+                <!-- Preview Canvas -->
+                <Border Grid.Row="0" Background="#181B20" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                    <Grid>
+                        <controls:GrblPreviewControl x:Name="PreviewCanvas" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10">
+                            <Button Content="Abrir..." Click="OnOpenFile" Opacity="0.92" />
+                            <Button Content="▦ En Serie" Click="OnOpenArraySeries" Opacity="0.92" ToolTip.Tip="Repetir el diseño actual en serie / matriz (Cols × Filas)" />
+                            <Button Content="Exportar .nc" Click="OnSaveFile" Opacity="0.92" />
+                            <Button Content="📐 Calibrar Cama" Click="OnOpenBedCalibration" Opacity="0.92" />
+                            <Button Content="📡 Wi-Fi / SD" Click="OnOpenWifiServer" Opacity="0.92" ToolTip.Tip="Conectar grabadora a Wi-Fi, subir G-Code a SD y supervisar desde su página web sin cable USB" />
+                            <Button Content="Ajustar Vista" Click="OnFitView" Opacity="0.92" />
+                            <Button Content="GRBL $$" Click="OnOpenGrblConfig" Opacity="0.92" />
+                        </StackPanel>
+                        <TextBlock x:Name="FileSummaryText" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Foreground="#C8D3E0" FontSize="12" Background="#AA181B20" Padding="6,3" Text="Sin archivo cargado — Abre .nc, .svg, .dxf, .png, .jpg, .bmp" />
+                    </Grid>
+                </Border>
+
+                <!-- Bottom Jog, Centering & Coordinates Controller -->
+                <Border Grid.Row="1" Background="#232830" BorderBrush="#333A45" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <!-- 1. 8-Way Jog Pad -->
+                        <UniformGrid Grid.Column="0" Columns="3" Rows="3" Width="168" Height="124">
+                            <Button Content="↖" Click="OnJogNW" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            <Button Content="↑ Y+" Click="OnJogN" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            <Button Content="↗" Click="OnJogNE" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            <Button Content="← X-" Click="OnJogW" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            <Button Content="⌖ 0,0" Click="OnGoToOrigin" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Ir al Origen (G0 X0 Y0)" />
+                            <Button Content="X+ →" Click="OnJogE" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            <Button Content="↙" Click="OnJogSW" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            <Button Content="↓ Y-" Click="OnJogS" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            <Button Content="↘" Click="OnJogSE" Margin="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                        </UniformGrid>
+
+                        <!-- 2. Jog Step / Speed + Go To Exact Coordinates -->
+                        <StackPanel Grid.Column="1" Spacing="6" Margin="14,0" VerticalAlignment="Center">
+                            <Grid ColumnDefinitions="78,*,78">
+                                <TextBlock Text="Paso (mm)" VerticalAlignment="Center" FontSize="12" />
+                                <Slider x:Name="JogStepSlider" Grid.Column="1" Minimum="0.1" Maximum="100" Value="5" ValueChanged="OnJogParamsChanged" />
+                                <NumericUpDown x:Name="JogStepNum" Grid.Column="2" Minimum="0.1" Maximum="200" Increment="0.5" Value="5" FormatString="0.0" ShowButtonSpinner="True" ValueChanged="OnJogStepNumChanged" ToolTip.Tip="Paso exacto en mm para las flechas del teclado y el pad de Jog" />
+                            </Grid>
+                            <Grid ColumnDefinitions="78,*,60">
+                                <TextBlock Text="Vel. Jog" VerticalAlignment="Center" FontSize="12" />
+                                <Slider x:Name="JogSpeedSlider" Grid.Column="1" Minimum="50" Maximum="10000" Value="1000" ValueChanged="OnJogParamsChanged" />
+                                <TextBlock x:Name="JogSpeedLabel" Grid.Column="2" Text="1000" VerticalAlignment="Center" HorizontalAlignment="Right" FontFamily="Monospace" FontSize="11.5" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <Button Content="0.1" Click="OnQuickStep" Tag="0.1" Padding="4,2" FontSize="11" />
+                                <Button Content="0.5" Click="OnQuickStep" Tag="0.5" Padding="4,2" FontSize="11" />
+                                <Button Content="1" Click="OnQuickStep" Tag="1" Padding="4,2" FontSize="11" />
+                                <Button Content="2" Click="OnQuickStep" Tag="2" Padding="4,2" FontSize="11" />
+                                <Button Content="5" Click="OnQuickStep" Tag="5" Padding="4,2" FontSize="11" />
+                                <Button Content="10" Click="OnQuickStep" Tag="10" Padding="4,2" FontSize="11" />
+                                <Button Content="25" Click="OnQuickStep" Tag="25" Padding="4,2" FontSize="11" />
+                                <Button Content="50" Click="OnQuickStep" Tag="50" Padding="4,2" FontSize="11" />
+                                <CheckBox x:Name="KeyboardJogCheck" Content="⌨ Flechas" IsChecked="True" FontSize="11" Margin="4,0,0,0" ToolTip.Tip="Controlar cabezal con ↑ ↓ ← → (Shift=rápido, Ctrl=fino)" />
+                            </StackPanel>
+                            <!-- Prominent Origin (0,0) Controls -->
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Content="⌖ Fijar 0,0 aquí" Click="OnSetZero" Classes="accent" Padding="8,3" FontWeight="SemiBold" ToolTip.Tip="Establece la posición actual como origen persistente X=0, Y=0 (G10 L20 P1)" />
+                                <Button Content="X=0" Click="OnZeroX" Padding="6,3" ToolTip.Tip="Fija X=0 en la posición actual (G10 L20 P1 X0)" />
+                                <Button Content="Y=0" Click="OnZeroY" Padding="6,3" ToolTip.Tip="Fija Y=0 en la posición actual (G10 L20 P1 Y0)" />
+                                <Button Content="↩ Ir 0,0" Click="OnGoToOrigin" Padding="6,3" ToolTip.Tip="Mover cabezal a X0 Y0 (G0 X0 Y0)" />
+                            </StackPanel>
+                            <!-- Exact GoTo X, Y -->
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Ir a X:" VerticalAlignment="Center" FontSize="12" />
+                                <NumericUpDown x:Name="GoToXNum" Width="74" Minimum="-1000" Maximum="2000" Value="0" FormatString="0.0" ShowButtonSpinner="False" />
+                                <TextBlock Text="Y:" VerticalAlignment="Center" FontSize="12" />
+                                <NumericUpDown x:Name="GoToYNum" Width="74" Minimum="-1000" Maximum="2000" Value="0" FormatString="0.0" ShowButtonSpinner="False" />
+                                <Button Content="Ir (G0)" Click="OnGoToCoords" Padding="10,4" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 3. Centering & Work Corners Controller -->
+                        <Border Grid.Column="2" BorderBrush="#333A45" BorderThickness="1,0,1,0" Padding="10,0" Margin="0,0,10,0">
+                            <StackPanel Spacing="5" VerticalAlignment="Center">
+                                <TextBlock Text="Centrado y Esquinas" FontWeight="SemiBold" FontSize="12" Foreground="#7CC7FF" HorizontalAlignment="Center" />
+                                <Button Content="⊕ Ir al Centro de la Cama" Click="OnGoBedCenter" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="6,3" FontSize="11.5" ToolTip.Tip="Mueve el cabezal láser al centro exacto de la cama calibrada" />
+                                <UniformGrid Columns="3" Rows="2" Width="174">
+                                    <Button Content="↖ Sup-I" Click="OnGoCornerTL" Margin="2" Padding="4,3" FontSize="11" ToolTip.Tip="Mover láser a esquina superior izquierda del diseño" />
+                                    <Button Content="⌖ Diseño" Click="OnGoWorkCenter" Margin="2" Padding="4,3" FontSize="11" ToolTip.Tip="Mover láser al centro del diseño cargado" />
+                                    <Button Content="↗ Sup-D" Click="OnGoCornerTR" Margin="2" Padding="4,3" FontSize="11" ToolTip.Tip="Mover láser a esquina superior derecha del diseño" />
+                                    <Button Content="↙ Inf-I" Click="OnGoCornerBL" Margin="2" Padding="4,3" FontSize="11" ToolTip.Tip="Mover láser a esquina inferior izquierda del diseño" />
+                                    <Button Content="⊡ Cama" Click="OnCenterDesignOnBed" Margin="2" Padding="4,3" FontSize="11" ToolTip.Tip="Centrar el diseño en el área de cama" />
+                                    <Button Content="↘ Inf-D" Click="OnGoCornerBR" Margin="2" Padding="4,3" FontSize="11" ToolTip.Tip="Mover láser a esquina inferior derecha del diseño" />
+                                </UniformGrid>
+                                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                    <TextBlock Text="Techo X:" VerticalAlignment="Center" FontSize="11" Foreground="#9AA4B2" />
+                                    <NumericUpDown x:Name="BedWNum" Width="62" Minimum="50" Maximum="3000" Value="400" ShowButtonSpinner="False" ValueChanged="OnBedSizeChanged" />
+                                    <TextBlock Text="Y:" VerticalAlignment="Center" FontSize="11" Foreground="#9AA4B2" />
+                                    <NumericUpDown x:Name="BedHNum" Width="62" Minimum="50" Maximum="3000" Value="400" ShowButtonSpinner="False" ValueChanged="OnBedSizeChanged" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                    <Button Content="🧱 Tope X aquí" Click="OnSetMaxXHere" Padding="6,2" FontSize="11" ToolTip.Tip="Guarda la posición X actual como Techo máximo en X" />
+                                    <Button Content="🧱 Tope Y aquí" Click="OnSetMaxYHere" Padding="6,2" FontSize="11" ToolTip.Tip="Guarda la posición Y actual como Techo máximo en Y" />
+                                </StackPanel>
+                                <CheckBox x:Name="SoftLimitsCheck" Content="🛡 Límites 0..Techo" IsChecked="True" FontSize="11" HorizontalAlignment="Center" IsCheckedChanged="OnSoftLimitsChanged" ToolTip.Tip="Regla absoluta: impide mover el cabezal por debajo de 0 o más allá del Techo X/Y" />
+                                <TextBlock x:Name="LimitAlertText" Foreground="#F5C065" FontSize="10.5" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="190" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 4. Frame & Focus Laser -->
+                        <StackPanel Grid.Column="3" Spacing="5" VerticalAlignment="Center" Width="156">
+                            <Button Content="🔍 Enmarcar (Frame)" Click="OnFrameBounds" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            <Button Content="✎ Trazar Contorno" Click="OnTraceOutline" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTip.Tip="Recorre el contorno real de las figuras del diseño (usa el láser guía si está marcado)" />
+                            <CheckBox x:Name="FrameWithLaserCheck" Content="Láser guía (S5)" FontSize="11.5" IsChecked="False" />
+                            <Button Content="⚡ Foco 1% (M3 S10)" Click="OnLaserFocusOn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                            <Button Content="✖ Apagar Láser (M5)" Click="OnLaserOff" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

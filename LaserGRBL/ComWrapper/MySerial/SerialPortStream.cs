@@ -8,6 +8,7 @@
 // (c) Copyright 2006 Novell, Inc. (http://www.novell.com)
 //
 // Slightly modified by Konrad M. Kruczynski (added baud rate value checking)
+// Modified 2026 by Felipe Denis C. (Denisovich728) for Theseus GRBL (LINUX_PORT compatibility; see NOTICE.md).
 
 
 using System;
@@ -191,7 +192,7 @@ namespace MySerialPort
 				return;
 			
 			disposed = true;
-			if (close_serial (fd) != 0)
+			if (fd > 0 && close_serial (fd) != 0)
 				ThrowIOException();
 		}
 
@@ -213,7 +214,7 @@ namespace MySerialPort
 		{
 			try {
 				Dispose (false);
-			} catch (IOException) {
+			} catch (Exception) {
 			}
 		}
 

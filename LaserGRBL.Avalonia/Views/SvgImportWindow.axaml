@@ -1,0 +1,123 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LaserGRBL.Avalonia.Views.SvgImportWindow"
+        Title="Editor Vector Puro / Corte (SVG / DXF) — Theseus GRBL"
+        Icon="avares://TheseusGRBL/Assets/theseus.png"
+        Width="920" Height="680"
+        WindowStartupLocation="CenterOwner" CanResize="True"
+        Background="#1E2228">
+    <Grid ColumnDefinitions="*,440" Margin="12">
+        <!-- Left column: Live Pure SVG Preview & Non-Distorting Vector Tools -->
+        <Border x:Name="SvgPreviewBorder" Grid.Column="0" Background="#16181C" BorderBrush="#333942" BorderThickness="1" CornerRadius="6" Margin="0,0,12,0" Padding="10">
+            <Grid RowDefinitions="Auto,*,Auto,Auto">
+                <TextBlock Text="Vista Previa Vectorial (SVG puro, sin rasterizar)" FontWeight="SemiBold" Foreground="#7CC7FF" Margin="0,0,0,6" />
+                <Border Grid.Row="1" Background="#FAFAFA" CornerRadius="4" Padding="8">
+                    <Image x:Name="SvgPreviewImage" Stretch="Uniform" />
+                </Border>
+                <TextBlock x:Name="PreviewInfoLabel" Grid.Row="2" FontSize="11.5" Foreground="#9AA4B2" Margin="0,6,0,4" Text="Vector puro (sin distorsión)" />
+                <WrapPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,0">
+                    <Button Content="↺ 90°" Click="OnRotateCCW" Margin="2" ToolTip.Tip="Rotar vector 90° antihorario (sin deformar)" />
+                    <Button Content="↻ 90°" Click="OnRotateCW" Margin="2" ToolTip.Tip="Rotar vector 90° horario (sin deformar)" />
+                    <Button Content="⇄ Flip H" Click="OnFlipH" Margin="2" ToolTip.Tip="Espejo horizontal vectorial" />
+                    <Button Content="⇅ Flip V" Click="OnFlipV" Margin="2" ToolTip.Tip="Espejo vertical vectorial" />
+                    <Button Content="1:1 Original" Click="OnResetOriginalSize" Margin="2" ToolTip.Tip="Restaurar tamaño nativo 1:1 del SVG" />
+                    <Button Content="↺ Reset" Click="OnResetTransform" Margin="2" ToolTip.Tip="Restablecer rotación, espejos y tamaño original" />
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- Right column: Vector, Cutting & Array Parameters -->
+        <ScrollViewer Grid.Column="1">
+        <StackPanel Margin="4" Spacing="8">
+        <TextBlock x:Name="FileLabel" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+
+        <Grid ColumnDefinitions="155,*">
+            <TextBlock Text="Preset rápido" VerticalAlignment="Center" />
+            <ComboBox x:Name="PresetCombo" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="OnPresetChanged" />
+        </Grid>
+
+        <Grid ColumnDefinitions="155,*">
+            <TextBlock Text="Velocidad (mm/min)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="SpeedNum" Grid.Column="1" Minimum="10" Maximum="30000" Increment="50" Value="400" />
+        </Grid>
+
+        <Grid ColumnDefinitions="155,*">
+            <TextBlock Text="Modo Láser" VerticalAlignment="Center" />
+            <ComboBox x:Name="LaserModeCombo" Grid.Column="1" HorizontalAlignment="Stretch" />
+        </Grid>
+
+        <Grid ColumnDefinitions="155,*">
+            <TextBlock Text="Potencia S-Max" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="PowerNum" Grid.Column="1" Minimum="1" Maximum="10000" Value="1000" />
+        </Grid>
+
+        <Grid ColumnDefinitions="155,*,*">
+            <TextBlock Text="Pasadas / Z-Step (mm)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="PassesNum" Grid.Column="1" Minimum="1" Maximum="50" Value="1" Margin="0,0,4,0" />
+            <NumericUpDown x:Name="ZStepNum" Grid.Column="2" Minimum="0" Maximum="20" Increment="0.5" Value="0" FormatString="0.0" />
+        </Grid>
+
+        <Separator Margin="0,2" />
+        <TextBlock Text="Tamaño y Posición de Inicio" FontWeight="SemiBold" Foreground="#7CC7FF" />
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <CheckBox x:Name="UseCustomSizeCheck" Content="Ajustar tamaño (mm)" IsChecked="True" />
+            <CheckBox x:Name="KeepAspectCheck" Content="Mantener proporción" IsChecked="True" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="155,*,*">
+            <TextBlock Text="Ancho × Alto (mm)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="WidthNum" Grid.Column="1" Minimum="1" Maximum="3000" Increment="1" Value="100" FormatString="0.0" ValueChanged="OnWidthChanged" Margin="0,0,4,0" />
+            <NumericUpDown x:Name="HeightNum" Grid.Column="2" Minimum="1" Maximum="3000" Increment="1" Value="100" FormatString="0.0" ValueChanged="OnHeightChanged" />
+        </Grid>
+
+        <Grid ColumnDefinitions="155,*">
+            <TextBlock Text="Posición / Inicio" VerticalAlignment="Center" />
+            <ComboBox x:Name="PlacementCombo" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="OnPlacementChanged" />
+        </Grid>
+
+        <Grid x:Name="OffsetRow" ColumnDefinitions="155,*,*" IsVisible="False">
+            <TextBlock Text="Offset X / Y (mm)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="OffsetXNum" Grid.Column="1" Minimum="-1000" Maximum="1000" Value="0" FormatString="0.0" Margin="0,0,4,0" />
+            <NumericUpDown x:Name="OffsetYNum" Grid.Column="2" Minimum="-1000" Maximum="1000" Value="0" FormatString="0.0" />
+        </Grid>
+
+        <Grid x:Name="ColorFilterRow" ColumnDefinitions="155,*">
+            <TextBlock Text="Filtro de Color (SVG)" VerticalAlignment="Center" />
+            <ComboBox x:Name="ColorFilterCombo" Grid.Column="1" HorizontalAlignment="Stretch" />
+        </Grid>
+
+        <Grid x:Name="DxfScaleRow" ColumnDefinitions="155,*" IsVisible="False">
+            <TextBlock Text="Escala DXF (1.0 = mm)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="DxfScaleNum" Grid.Column="1" Minimum="0.01" Maximum="100" Increment="0.1" Value="1.0" FormatString="0.00" />
+        </Grid>
+
+        <Separator Margin="0,2" />
+        <TextBlock Text="Repetir en serie / Matriz (Array)" FontWeight="SemiBold" Foreground="#7CC7FF" />
+        <Grid ColumnDefinitions="155,*,*">
+            <TextBlock Text="Cols (X) / Filas (Y)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="ArrayColsNum" Grid.Column="1" Minimum="1" Maximum="50" Value="1" Margin="0,0,4,0" />
+            <NumericUpDown x:Name="ArrayRowsNum" Grid.Column="2" Minimum="1" Maximum="50" Value="1" />
+        </Grid>
+        <Grid ColumnDefinitions="155,*,*">
+            <TextBlock Text="Espaciado X / Y (mm)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="ArrayGapXNum" Grid.Column="1" Minimum="0" Maximum="500" Increment="1" Value="5" FormatString="0.0" Margin="0,0,4,0" ValueChanged="OnArrayLimitInputChanged" />
+            <NumericUpDown x:Name="ArrayGapYNum" Grid.Column="2" Minimum="0" Maximum="500" Increment="1" Value="5" FormatString="0.0" ValueChanged="OnArrayLimitInputChanged" />
+        </Grid>
+        <Grid ColumnDefinitions="155,*,*">
+            <TextBlock Text="Descanso cada (pzs / seg)" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="RestEveryNum" Grid.Column="1" Minimum="0" Maximum="50" Value="0" Margin="0,0,4,0" ToolTip.Tip="0 = sin descanso; ej. 3 = descansar cada 3 piezas" />
+            <NumericUpDown x:Name="RestSecNum" Grid.Column="2" Minimum="5" Maximum="600" Increment="5" Value="30" ToolTip.Tip="Duración del descanso en segundos con láser apagado" />
+        </Grid>
+        <TextBlock x:Name="ArrayLimitLabel" FontSize="11" Foreground="#9AA4B2" />
+
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="OpenAsRasterBtn" Content="🖼 Grabado Raster..." Click="OnOpenAsRaster" ToolTip.Tip="Rasteriza el SVG en alta resolución (relleno sólido) y lo abre en el importador Raster (Line2Line / Dithering / Vectorize)" />
+            <Button Content="Cancelar" Width="82" Click="OnCancel" />
+            <Button Content="Exportar .nc" Width="105" Click="OnCreateAndExport" />
+            <Button Content="Crear G-Code" Width="118" Classes="accent" Click="OnCreate" />
+        </StackPanel>
+        </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

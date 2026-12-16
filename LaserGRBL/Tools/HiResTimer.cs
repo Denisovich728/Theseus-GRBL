@@ -1,8 +1,9 @@
-﻿//Copyright (c) 2016-2021 Diego Settimi - https://github.com/arkypita/
+//Copyright (c) 2016-2021 Diego Settimi - https://github.com/arkypita/
 
 // This program is free software; you can redistribute it and/or modify  it under the terms of the GPLv3 General Public License as published by  the Free Software Foundation; either version 3 of the License, or (at  your option) any later version.
 // This program is distributed in the hope that it will be useful, but  WITHOUT ANY WARRANTY; without even the implied warranty of  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GPLv3  General Public License for more details.
 // You should have received a copy of the GPLv3 General Public License  along with this program; if not, write to the Free Software  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307,  USA. using System;
+// Modified 2026 by Felipe Denis C. (Denisovich728) for Theseus GRBL (LINUX_PORT compatibility; see NOTICE.md).
 
 
 //abilitare questa macro per poter usare il moltiplicatore di frequenza per fare i test
@@ -56,12 +57,26 @@ namespace Tools
 #endif
 
 
+#if LINUX_PORT
+		private static bool QueryPerformanceCounter(ref long count)
+		{
+			count = Stopwatch.GetTimestamp();
+			return true;
+		}
+		private static bool QueryPerformanceFrequency(ref long timerFrequency)
+		{
+			timerFrequency = Stopwatch.Frequency;
+			return true;
+		}
+		private static int GetTickCount() => Environment.TickCount;
+#else
 		[DllImport("Kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true, ExactSpelling = true)]
 		private static extern bool QueryPerformanceCounter(ref long count);
 		[DllImport("Kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true, ExactSpelling = true)]
 		private static extern bool QueryPerformanceFrequency(ref long timerFrequency);
 		[DllImport("Kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true, ExactSpelling = true)]
 		private static extern int GetTickCount();
+#endif
 
 
 		//emulo la GetTickCount64 perché non esiste su WindowsXP
