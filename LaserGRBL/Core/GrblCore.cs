@@ -1403,7 +1403,19 @@ namespace LaserGRBL
 		protected virtual void OnJobEnd()
 		{
 			Logger.LogMessage("EnqueueProgram", "Push Footer");
+#if LINUX_PORT
+			string footer = Settings.GetObject("GCode.CustomFooter", GrblCore.GCODE_STD_FOOTER);
+			if (string.Equals(footer?.Trim(), GrblCore.GCODE_STD_FOOTER.Trim(), StringComparison.Ordinal))
+			{
+				var cmds = LaserGRBL.LinuxTools.SoftLandingMotion.BuildSoftMoveCommands(WorkPosition.X, WorkPosition.Y, 0.0, 0.0);
+				foreach (var c in cmds)
+					mQueuePtr.Enqueue(new GrblCommand(c));
+				return;
+			}
+			ExecuteCustomCode(footer);
+#else
 			ExecuteCustomCode(Settings.GetObject("GCode.CustomFooter", GrblCore.GCODE_STD_FOOTER));
+#endif
 		}
 
 		private void ContinueProgramFromKnown(int position, bool homing, bool setwco)

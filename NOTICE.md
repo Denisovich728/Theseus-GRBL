@@ -16,7 +16,7 @@ Los archivos originales dentro de `LaserGRBL/` conservan la lógica primaria int
 
 | Archivo original | Cambio realizado bajo `#if LINUX_PORT` |
 | :--- | :--- |
-| `LaserGRBL/Core/GrblCore.cs` | Adaptación de consulta de puertos serie/CH340 sin `System.Management` (WMI de Windows). |
+| `LaserGRBL/Core/GrblCore.cs` | Adaptación de consulta de puertos serie/CH340 sin `System.Management` (WMI de Windows) y retorno progresivo suave al origen en `OnJobEnd()`. |
 | `LaserGRBL/Settings.cs` | Persistencia JSON (`Newtonsoft.Json`) en `~/.config/LaserGRBL` (Linux) / `AppData` (Windows) en lugar de `BinaryFormatter`. |
 | `LaserGRBL/Tools/Serializer.cs` | Sustitución de `BinaryFormatter` obsoleto en .NET 10 por serialización segura compatible. |
 | `LaserGRBL/Tools/HiResTimer.cs` | Temporizador de alta resolución basado en `System.Diagnostics.Stopwatch` en lugar de `winmm.dll`. |
@@ -31,7 +31,7 @@ Los archivos originales dentro de `LaserGRBL/` conservan la lógica primaria int
 
 - **`LaserGRBL.Core/`**:
   - `Compat/`: `PlatformHost.cs`, `SkiaDrawingCompat.cs` (wrapper `System.Drawing` sobre `SkiaSharp`), `WinFormsCompat.cs`, `WpfCompat.cs`, `UiStubs.cs`.
-  - `LinuxTools/`: `DxfToGCode.cs`, `GCodeTransform.cs`, `MachineBedConfig.cs`, `EngraverWifiClient.cs`.
+  - `LinuxTools/`: `DxfToGCode.cs`, `GCodeTransform.cs`, `MachineBedConfig.cs`, `EngraverWifiClient.cs`, `SoftLandingMotion.cs`.
 - **`LaserGRBL.Avalonia/`**:
   - Interfaz multiplataforma Avalonia UI (`MainWindow.axaml/.cs`, `Controls/GrblPreviewControl.cs`).
   - Vistas en `Views/`: `SvgImportWindow`, `RasterImportWindow`, `ArraySeriesWindow`, `BedCalibrationWindow`, `GrblConfigWindow`, `WifiServerWindow`.

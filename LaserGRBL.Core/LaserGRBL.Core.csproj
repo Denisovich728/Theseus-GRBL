@@ -10,7 +10,7 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <NoWarn>CS0168;CS0169;CS0219;CS0414;CS0618;CS0649;CS1591;CS8632;SYSLIB0011;SYSLIB0014;SYSLIB0021;SYSLIB0022;CA1416</NoWarn>
-    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Version Condition="'$(Version)' == ''">1.0.1</Version>
     <Product>Theseus GRBL Core</Product>
     <Authors>Felipe Denis C. (Denisovich728); based on LaserGRBL by Diego Settimi (arkypita)</Authors>
     <Company>Denisovich728</Company>

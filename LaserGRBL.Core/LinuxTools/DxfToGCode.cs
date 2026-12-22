@@ -106,8 +106,7 @@ namespace LaserGRBL.LinuxTools
                 }
             }
 
-            gcode.Add($"{opt.LaserOff} S0");
-            gcode.Add("G0 X0 Y0");
+            gcode.AddRange(SoftLandingMotion.BuildSoftReturnToOriginForGCode(gcode));
             return gcode;
         }
 

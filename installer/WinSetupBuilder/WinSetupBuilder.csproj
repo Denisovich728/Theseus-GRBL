@@ -15,9 +15,9 @@
     <InstallDirName Condition="'$(InstallDirName)' == ''">TheseusGRBL</InstallDirName>
     <MainExeName Condition="'$(MainExeName)' == ''">TheseusGRBL.exe</MainExeName>
     <Publisher Condition="'$(Publisher)' == ''">Felipe Denis C. (Denisovich728)</Publisher>
-    <AppVersion Condition="'$(AppVersion)' == ''">1.0.0</AppVersion>
+    <AppVersion Condition="'$(AppVersion)' == ''">1.0.1</AppVersion>
     <RegKeyName Condition="'$(RegKeyName)' == ''">TheseusGRBL</RegKeyName>
-    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Version Condition="'$(Version)' == ''">1.0.1</Version>
     <Authors>Felipe Denis C. (Denisovich728); based on LaserGRBL by Diego Settimi (arkypita)</Authors>
     <Copyright>Copyright (c) 2026 Felipe Denis C. (Denisovich728) — Derivative of LaserGRBL (c) 2016-2024 Diego Settimi (arkypita)</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>

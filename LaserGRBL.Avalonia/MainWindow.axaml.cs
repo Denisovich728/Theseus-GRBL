@@ -552,8 +552,9 @@ namespace LaserGRBL.Avalonia
         private void OnGoToOrigin(object sender, RoutedEventArgs e)
         {
             if (_core == null || !_core.IsConnected) return;
-            _core.EnqueueCommand(new GrblCommand("G90"));
-            _core.EnqueueCommand(new GrblCommand("G0 X0 Y0"));
+            var cmds = SoftLandingMotion.BuildSoftMoveCommands(_core.WorkPosition.X, _core.WorkPosition.Y, 0.0, 0.0, _bedConfig);
+            foreach (var c in cmds)
+                _core.EnqueueCommand(new GrblCommand(c));
         }
 
         private void OnGoToCoords(object sender, RoutedEventArgs e)
@@ -801,9 +802,9 @@ namespace LaserGRBL.Avalonia
             {
                 LimitAlertText.Text = "";
             }
-            var inv = CultureInfo.InvariantCulture;
-            _core.EnqueueCommand(new GrblCommand("G90"));
-            _core.EnqueueCommand(new GrblCommand($"G0 X{x.ToString("0.###", inv)} Y{y.ToString("0.###", inv)}"));
+            var cmds = SoftLandingMotion.BuildSoftMoveCommands(_core.WorkPosition.X, _core.WorkPosition.Y, x, y, _bedConfig);
+            foreach (var c in cmds)
+                _core.EnqueueCommand(new GrblCommand(c));
         }
 
         private void OnGoWorkCenter(object sender, RoutedEventArgs e)
@@ -984,7 +985,8 @@ namespace LaserGRBL.Avalonia
                 if (LimitAlertText != null)
                     LimitAlertText.Text = clamped ? $"🛡 Recortado al límite ({cx:0.0}, {cy:0.0})" : "";
 
-                _core.JogToPosition(new PointF(cx, cy), (float)JogSpeedSlider.Value);
+                float safeSpeed = SoftLandingMotion.ComputeEdgeAwareJogSpeed(wp.X, wp.Y, cx, cy, (float)JogSpeedSlider.Value, _bedConfig);
+                _core.JogToPosition(new PointF(cx, cy), safeSpeed);
                 return;
             }
 
@@ -1008,16 +1010,15 @@ namespace LaserGRBL.Avalonia
             var r = _core.LoadedFile.Range.DrawingRange;
             var inv = CultureInfo.InvariantCulture;
             bool guideLaser = FrameWithLaserCheck.IsChecked == true;
-            string moveCmd = guideLaser ? "G1" : "G0";
-            string feed = guideLaser ? " F1500" : "";
+            var approach = SoftLandingMotion.BuildSoftMoveCommands(_core.WorkPosition.X, _core.WorkPosition.Y, (double)r.X.Min, (double)r.Y.Min, _bedConfig);
+            foreach (var c in approach)
+                _core.EnqueueCommand(new GrblCommand(c));
 
-            _core.EnqueueCommand(new GrblCommand("G90"));
-            _core.EnqueueCommand(new GrblCommand($"G0 X{r.X.Min.ToString("0.###", inv)} Y{r.Y.Min.ToString("0.###", inv)}"));
             if (guideLaser) _core.EnqueueCommand(new GrblCommand("M3 S5"));
-            _core.EnqueueCommand(new GrblCommand($"{moveCmd} X{r.X.Max.ToString("0.###", inv)} Y{r.Y.Min.ToString("0.###", inv)}{feed}"));
-            _core.EnqueueCommand(new GrblCommand($"{moveCmd} X{r.X.Max.ToString("0.###", inv)} Y{r.Y.Max.ToString("0.###", inv)}"));
-            _core.EnqueueCommand(new GrblCommand($"{moveCmd} X{r.X.Min.ToString("0.###", inv)} Y{r.Y.Max.ToString("0.###", inv)}"));
-            _core.EnqueueCommand(new GrblCommand($"{moveCmd} X{r.X.Min.ToString("0.###", inv)} Y{r.Y.Min.ToString("0.###", inv)}"));
+            _core.EnqueueCommand(new GrblCommand($"G1 X{r.X.Max.ToString("0.###", inv)} Y{r.Y.Min.ToString("0.###", inv)} F1500"));
+            _core.EnqueueCommand(new GrblCommand($"G1 X{r.X.Max.ToString("0.###", inv)} Y{r.Y.Max.ToString("0.###", inv)}"));
+            _core.EnqueueCommand(new GrblCommand($"G1 X{r.X.Min.ToString("0.###", inv)} Y{r.Y.Max.ToString("0.###", inv)}"));
+            _core.EnqueueCommand(new GrblCommand($"G1 X{r.X.Min.ToString("0.###", inv)} Y{r.Y.Min.ToString("0.###", inv)}"));
             if (guideLaser) _core.EnqueueCommand(new GrblCommand("M5 S0"));
         }
 

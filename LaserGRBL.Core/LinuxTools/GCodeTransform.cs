@@ -116,8 +116,7 @@ namespace LaserGRBL.LinuxTools
                 }
             }
 
-            output.Add("M5 S0");
-            output.Add("G0 X0 Y0");
+            output.AddRange(SoftLandingMotion.BuildSoftReturnToOriginForGCode(output));
             return output;
         }
 
